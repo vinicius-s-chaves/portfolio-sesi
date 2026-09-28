@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum NumeroBimestre {
+  PRIMEIRO
+  SEGUNDO
+  TERCEIRO
+  QUARTO
+}
+
+enum Instituicao {
+  SESI
+  SENAI
+}
+
+model Usuario {
+  id         String      @id @default(uuid())
+  nome       String
+  turma      String
+  itinerario String
+  descricao  String
+  email      String
+  senha      String
+  atividades Atividade[]
+}
+
+model Disciplina {
+  id          String      @id @default(uuid())
+  atividades  Atividade[]
+  instituicao Instituicao
+}
+
+model Bimestre {
+  id              String         @id @default(uuid())
+  numero          NumeroBimestre @default(PRIMEIRO)
+  resumoTeorico   String
+  reflexaoPratica String
+  autoAvaliacao   String
+  atividades      Atividade[]
+}
+
+model Atividade {
+  id           String     @id @default(uuid())
+  nome         String
+  descricao    String
+  data         DateTime
+  disciplinaId String
+  disciplina   Disciplina @relation(fields: [disciplinaId], references: [id])
+  bimestre_id  String
+  bimestre     Bimestre   @relation(fields: [bimestre_id], references: [id])
+  usuario_id   String
+  usuario      Usuario    @relation(fields: [usuario_id], references: [id])
+}
