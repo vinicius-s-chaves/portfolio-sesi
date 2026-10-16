@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 3000
 
 app.use(express.json())
 
-app.use(indexRouter)
+app.use("/api", indexRouter)
 
 app.use(notFound)
 app.use(errorHandler)
