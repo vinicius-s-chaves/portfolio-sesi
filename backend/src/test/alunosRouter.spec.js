@@ -19,6 +19,39 @@ describe("/alunos", () => {
             expect(response.status).toBe(200)
             expect(response.body).toHaveProperty("data")
         })
+
+        it("aceita parametros de query", async () => {
+            await prisma.usuario.createMany({
+                data: [
+                    {
+                        nome: "vinicius",
+                        turma: "3°D",
+                        itinerario: "informática",
+                        descricao: "sobre mim",
+                        email: "vinicius@email.com",
+                        senha: "12345678",
+                    },
+                    {
+                        nome: "mateus",
+                        turma: "3°D",
+                        itinerario: "informática",
+                        descricao: "sobre mim",
+                        email: "mateus@email.com",
+                        senha: "12345678",
+                    }
+                ]
+            })
+
+            const response = await request(app).get("/api/alunos?page=2&&limit=1")
+
+            expect(response.status).toBe(200)
+            expect(response.body).toHaveProperty("page")
+            expect(response.body.page).toBe(2)
+            expect(response.body).toHaveProperty("limit")
+            expect(response.body.limit).toBe(1)
+            expect(response.body).toHaveProperty("data")
+            expect(response.body.data).toHaveLength(1)
+        })
     })
 
     describe("POST alunos", () => {
