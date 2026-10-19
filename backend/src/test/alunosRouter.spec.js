@@ -13,7 +13,7 @@ beforeEach(async () => {
 })
 
 describe("/alunos", () => {
-    describe("GET /alunos", () => {
+    describe("GET /api/alunos", () => {
         it("retorna a lista de alunos", async () => {
             const response = await request(app).get("/api/alunos")
             expect(response.status).toBe(200)
@@ -54,7 +54,7 @@ describe("/alunos", () => {
         })
     })
 
-    describe("POST /alunos", () => {
+    describe("POST /api/alunos", () => {
         it("cria um novo aluno", async () => {
             const response = await request(app)
                 .post("/api/alunos")
@@ -106,7 +106,7 @@ describe("/alunos", () => {
         })
     })
 
-    describe("GET /alunos/:id", () => {
+    describe("GET /api/alunos/:id", () => {
         it("retorna o aluno desejado", async () => {
             const aluno = await request(app)
                 .post("/api/alunos")
@@ -134,6 +134,63 @@ describe("/alunos", () => {
     
             expect(response.status).toBe(404)
             expect(response.body).toHaveProperty("message")
+        })
+    })
+
+    describe("PUT /api/alunos/:id", () => {
+        it("atualiza e retorna um aluno", async () => {
+            const aluno = await prisma.usuario.create({
+                data: {
+                    nome: "vinicius",
+                    turma: "3°D",
+                    itinerario: "informática",
+                    descricao: "sobre mim",
+                    email: "vinicius@email.com",
+                    senha: "12345678"
+                }
+            })
+
+            const response = await request(app)
+                .put(`/api/alunos/${aluno.id}`)
+                .send({
+                    nome: "chaves",
+                    turma: "3°A",
+                    itinerario: "natureza",
+                    descricao: "sobre eu",
+                    email: "chaves@email.com"
+                })
+
+            expect(response.status).toBe(200)
+            expect(response.body).toHaveProperty("data")
+            expect(response.body.data.nome).toBe("chaves")
+            expect(response.body.data.turma).toBe("3°A")
+            expect(response.body.data.itinerario).toBe("natureza")
+            expect(response.body.data.descricao).toBe("sobre eu")
+            expect(response.body.data.email).toBe("chaves@email.com")
+        })
+
+        it("atualiza sem todos os dados", async () => {
+            const aluno = await prisma.usuario.create({
+                data: {
+                    nome: "vinicius",
+                    turma: "3°D",
+                    itinerario: "informática",
+                    descricao: "sobre mim",
+                    email: "vinicius@email.com",
+                    senha: "12345678"
+                }
+            })
+
+            const response = await request(app)
+                .put(`/api/alunos/${aluno.id}`)
+                .send({
+                    nome: "chaves"
+                })
+
+            expect(response.status).toBe(200)
+            expect(response.body).toHaveProperty("data")
+            expect(response.body.data.nome).toBe("chaves")
+            expect(response.body.data.turma).toBe("3°D")
         })
     })
 })

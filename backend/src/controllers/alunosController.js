@@ -64,3 +64,26 @@ export const buscarAluno = async (req, res, next) => {
         next(error)
     }
 }
+
+export const atualizarAluno = async (req, res, next) => {
+    const errors = validationResult(req)
+    if(!errors.isEmpty()) return res.status(400).json(errors)
+    const { id } = req.params
+    const { nome, turma, itinerario, descricao, email } = req.body
+    try {
+        const aluno = await prisma.usuario.findUnique({ where: { id } })
+        if(!aluno) return res.status(404).json({ message: "Aluno Não Encontrado" })
+
+        const alunoAtualizado = await prisma.usuario.update({
+            where: { id },
+            data: { nome, turma, itinerario, descricao, email }
+        })
+
+        res.json({
+            message: "Aluno Atualizado com Sucesso",
+            data: alunoAtualizado
+        })
+    } catch (error) {
+        next(error)
+    }
+}
