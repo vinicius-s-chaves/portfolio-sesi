@@ -13,7 +13,7 @@ beforeEach(async () => {
 })
 
 describe("/alunos", () => {
-    describe("GET alunos", () => {
+    describe("GET /alunos", () => {
         it("retorna a lista de alunos", async () => {
             const response = await request(app).get("/api/alunos")
             expect(response.status).toBe(200)
@@ -54,7 +54,7 @@ describe("/alunos", () => {
         })
     })
 
-    describe("POST alunos", () => {
+    describe("POST /alunos", () => {
         it("cria um novo aluno", async () => {
             const response = await request(app)
                 .post("/api/alunos")
@@ -103,6 +103,37 @@ describe("/alunos", () => {
             expect(response.status).toBe(400)
             expect(response.body).toHaveProperty("errors")
             expect(response.body.errors).toHaveLength(1)
+        })
+    })
+
+    describe("GET /alunos/:id", () => {
+        it("retorna o aluno desejado", async () => {
+            const aluno = await request(app)
+                .post("/api/alunos")
+                .send({
+                    nome: "vinicius",
+                    turma: "3°D",
+                    itinerario: "informática",
+                    descricao: "sobre mim",
+                    email: "vinicius@email.com",
+                    senha: "12345678",
+                    confirmarSenha: "12345678"
+                })
+            
+            const response = await request(app)
+                .get(`/api/alunos/${aluno.body.data.id}`)
+
+            expect(response.status).toBe(200)
+            expect(response.body).toEqual(aluno.body.data)
+            expect(response.body).not.toHaveProperty("senha")
+        })
+        
+        it("retorna 404 em caso de aluno não existente", async () => {
+            const response = await request(app)
+                .get("/api/alunos/alunonaoexistente")
+    
+            expect(response.status).toBe(404)
+            expect(response.body).toHaveProperty("message")
         })
     })
 })

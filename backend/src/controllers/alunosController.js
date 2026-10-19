@@ -49,3 +49,18 @@ export const criarAluno = async (req, res, next) => {
         next(error)
     }
 }
+
+export const buscarAluno = async (req, res, next) => {
+    const { id } = req.params
+    try {
+        const aluno = await prisma.usuario.findUnique({
+            where: { id },
+            include: { senha: false }
+        })
+        if(!aluno) return res.status(404).json({ message: "Aluno Não Encontrado" })
+
+        res.json(aluno)
+    } catch (error) {
+        next(error)
+    }
+}
