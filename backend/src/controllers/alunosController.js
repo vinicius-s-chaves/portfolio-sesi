@@ -87,3 +87,15 @@ export const atualizarAluno = async (req, res, next) => {
         next(error)
     }
 }
+
+export const deletarAluno = async (req, res, next) => {
+    const { id } = req.params
+    try {
+        const aluno = await prisma.usuario.findUnique({ where: { id } })
+        if(!aluno) return res.status(404).json({ message: "Aluno Não Encontrado" })
+        await prisma.usuario.delete({ where: { id } })
+        res.sendStatus(204)
+    } catch (error) {
+        next(error)
+    }
+}

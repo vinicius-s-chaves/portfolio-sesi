@@ -193,4 +193,37 @@ describe("/alunos", () => {
             expect(response.body.data.turma).toBe("3°D")
         })
     })
+
+    describe("DELETE /api/alunos/:id", () => {
+        it("apaga um aluno", async () => {
+            const aluno = await prisma.usuario.create({
+                data: {
+                    nome: "vinicius",
+                    turma: "3°D",
+                    itinerario: "informática",
+                    descricao: "sobre mim",
+                    email: "vinicius@email.com",
+                    senha: "12345678"
+                }
+            })
+
+            const response = await request(app)
+                .delete(`/api/alunos/${aluno.id}`)
+
+            const alunoApagado = await request(app)
+                .get(`/api/alunos/${aluno.id}`)
+
+            expect(response.status).toBe(204)
+            expect(alunoApagado.status).toBe(404)
+        })
+
+        it("falha se aluno não existe", async () => {
+            const response = await request(app)
+                .delete("/api/alunos/inexistente")
+
+            expect(response.status).toBe(404)
+            expect(response.body).toHaveProperty("message")
+            expect(response.body.message).toBe("Aluno Não Encontrado")
+        })
+    })
 })
