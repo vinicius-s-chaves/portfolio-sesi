@@ -1,0 +1,23 @@
+import { validationResult } from "express-validator"
+import { prisma } from "../lib/prisma.js"
+
+export const criarDisciplina = async (req, res, next) => {
+    const errors = validationResult(req)
+    if(!errors.isEmpty()) return res.status(400).json(errors)
+    const { nome, instituicao } = req.body
+
+    try {
+        const disciplina = await prisma.disciplina.create({
+            data: {
+                nome,
+                instituicao
+            }
+        })
+        res.status(201).json({
+            message: "Disciplina Cadastrada com Sucesso",
+            data: disciplina
+        })
+    } catch (error) {
+        next(error)
+    }
+}
