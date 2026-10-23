@@ -40,3 +40,14 @@ export const listarDisciplinas = async (req, res, next) => {
         next(error)
     }
 }
+
+export const buscarDisciplina = async (req, res, next) => {
+    const { id } = req.params
+    try {
+        const disciplina = await prisma.disciplina.findUnique({ where: { id } })
+        if(!disciplina) return res.status(404).json({ message: "Disciplina Não Encontrada" })
+        res.json({ data: disciplina })
+    } catch (error) {
+        next(error)
+    }
+}

@@ -68,4 +68,23 @@ describe("/disciplinas", () => {
             expect(response.body.limit).toBe(1)
         })
     })
+
+    describe("GET /api/disciplinas/:id", () => {
+        it("retorna disciplina desejada", async () => {
+            const disciplina = await request(app)
+                .post("/api/disciplinas")
+                .send({ nome: "projeto de backend", instituicao: "SENAI" })
+            const response = await request(app).get(`/api/disciplinas/${disciplina.body.data.id}`)
+
+            expect(response.status).toBe(200)
+            expect(response.body.data).toEqual(disciplina.body.data)
+        })
+
+        it("retorna não encontrado em caso de disciplina não existente", async () => {
+            const response = await request(app).get("/api/disciplinas/idnaoexistente")
+
+            expect(response.status).toBe(404)
+            expect(response.body.message).toBe("Disciplina Não Encontrada")
+        })
+    })
 })
