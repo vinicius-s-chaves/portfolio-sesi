@@ -21,3 +21,22 @@ export const criarDisciplina = async (req, res, next) => {
         next(error)
     }
 }
+
+export const listarDisciplinas = async (req, res, next) => {
+    const page = Number(req.query.page) || 1
+    const limit = Number(req.query.limit) || 5
+    const offset = (page - 1) * limit
+    try {
+        const disciplinas = await prisma.disciplina.findMany({
+            take: limit,
+            skip: offset
+        })
+        res.json({
+            page,
+            limit,
+            data: disciplinas
+        })
+    } catch (error) {
+        next(error)
+    }
+}
